@@ -26,7 +26,7 @@ LLM.chapter({
 <figure data-viz="sched"></figure>
 <section class="part gut"><h2>存得快，才敢存得勤</h2>
 <p>训练要读的数据其实很少。一步喂 1600 万个词元，每个 4 字节，才 64 MB。吓人的是存档：4050 亿参数，每个带着主本、m、v 共 12 字节，一次就是 4.86 TB。</p>
-<p>第 17 章推过最佳存档间隔 $\tau^\star=\sqrt{2\delta M}$。Llama 3 平均 3 小时断一次，把不同的写入速度代进去：</p>
+<p>第 18 章推过最佳存档间隔 $\tau^\star=\sqrt{2\delta M}$。Llama 3 平均 3 小时断一次，把不同的写入速度代进去：</p>
 <div class="scroll wide"><table><thead><tr><th>存储系统每秒写</th><th class="num">存一次要</th><th class="num">最好隔多久存</th><th class="num">白费掉的时间</th></tr></thead><tbody>
 <tr><td>10 GB</td><td class="num">8.1 分钟</td><td class="num">55 分钟</td><td class="num">30%</td></tr>
 <tr><td>100 GB</td><td class="num">49 秒</td><td class="num">17 分钟</td><td class="num">9%</td></tr>

@@ -118,7 +118,7 @@
     const io = new IntersectionObserver(e => { s.vis = e[0].isIntersecting; }); io.observe(box); off(() => io.disconnect());
     if (calm) { st.u = U(110); o.now(); } else auto.start();
     $('#replay').onclick = () => { st.u = 0; auto.start(); };
-    const vols = $('#vols'); if (!vols.childElementCount) vols.innerHTML = range(LLM.VOLS.length - 1, i => i + 1).map(v => `<section class="vol" data-vol="${v}"><div class="in gut"><div><h2>${LLM.VOLS[v][1]}</h2><p>${['', '先不谈语言。只用一条直线、一个下坡和几个小网络，把“学习”两个字拆到底。', '把“会学习的函数”改造成能读写文字的样子，一直搭到完整的 Transformer。', '喂数据、算损失、拧旋钮，重复百万次。你会在浏览器里亲手训练一个。', '预训练出来的模型只会接话。这一段教它回答、分好坏、先想再答。', '模型的背后是机器。显卡、网络、机房、调度、推理服务，一层一层拆开，看一万块显卡怎样像一块那样转。', '登上楼顶，把整条路从头看一遍。公式、词汇和出处都在这里。'][v]}</p></div><ol>${LLM.chapters.filter(c => c.vol === v).map(c => `<li><a href="#${c.id}"><b>${c.title}</b><span>${c.topic}</span></a></li>`).join('')}</ol></div></section>`).join('');
+    const vols = $('#vols'); if (!vols.childElementCount) vols.innerHTML = range(LLM.VOLS.length - 1, i => i + 1).map(v => `<section class="vol" data-vol="${v}"><div class="in gut"><div><h2>${LLM.VOLS[v][1]}</h2><p>${['', '先不谈语言。只用一条直线、一个下坡和几个小网络，把“学习”两个字拆到底。', '把“会学习的函数”改造成能读写文字的样子，一直搭到完整的 Transformer。', '备料，试风，远航，靠岸。喂数据、算损失、拧旋钮，重复百万次。你会在浏览器里亲手训练一个。', '预训练出来的底座只会接话。这一段教它回答、分好坏、先想再答、动手办事，再对照九个公开模型的配方。', '模型的背后是机器。显卡、网络、机房、调度、推理服务，一层一层拆开，看一万块显卡怎样像一块那样转。', '登上楼顶，把整条路从头看一遍。公式、词汇和出处都在这里。'][v]}</p></div><ol>${LLM.chapters.filter(c => c.vol === v).map(c => `<li><a href="#${c.id}"><b>${c.title}</b><span>${c.topic}</span></a></li>`).join('')}</ol></div></section>`).join('');
   }
 
   /* ---- 章首小景：越往后，山越低，水越近 ---- */

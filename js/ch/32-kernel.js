@@ -46,7 +46,7 @@ LLM.chapter({
 <tr><td>运算次数</td><td class="num">666 亿</td><td class="num">752 亿</td></tr>
 <tr><td>读写显存</td><td class="num">40.3 GB</td><td class="num">4.4 GB</td></tr>
 <tr><td>用时</td><td class="num">41.7 毫秒</td><td class="num">7.3 毫秒</td></tr></tbody></table></div>
-<p>运算多了 13%，搬运少了 89%，时间却快到 5.7 倍。如果只盯着运算次数，你会得出完全相反的结论。这就是第 22 章那句话的分量：先看搬了多少。</p></section>
+<p>运算多了 13%，搬运少了 89%，时间却快到 5.7 倍。如果只盯着运算次数，你会得出完全相反的结论。这就是第 31 章那句话的分量：先看搬了多少。</p></section>
 <section class="part gut"><h2>显示 100%，不等于在干活</h2>
 <p>很多人用 <code>nvidia-smi</code> 看显卡忙不忙。它的“利用率”，官方定义是：过去一小段时间里，有多大比例的时间<b>至少有一个核函数在运行</b>。至于这个核函数用了 132 个计算单元里的几个，它不管。</p></section>
 <figure data-viz="busy"></figure>

@@ -161,13 +161,18 @@ function NNFactory() {
       return L / n;
     }
 
-    /* 前向 + 反向，梯度累加到 this.g，乘上 scale */
-    backward(ids, targets, scale) {
+    /* 前向 + 反向，梯度累加到 this.g，乘上 scale。
+       wt：每个位置的损失权重（问题部分给 0，就是损失遮罩；强化学习里放优势，正的往上推、负的往下压）。不给就是人人 1/n。
+       soft：n×V 的软目标（蒸馏时放老师的概率），给了就不看 targets */
+    backward(ids, targets, scale, wt, soft) {
       const { V, T, d, L, H, m } = this.cfg, n = ids.length, p = this.p, g = this.dp, c = this.c, hd = d / H, sc = 1 / Math.sqrt(hd), N = n * d;
       const loss = this.loss(ids, targets);
-      const dl = c.dlog, k = scale / n;
-      for (let i = 0; i < n * V; i++) dl[i] = c.probs[i] * k;                     // ∂L/∂logits = p − y
-      for (let i = 0; i < n; i++) dl[i * V + targets[i]] -= k;
+      const dl = c.dlog;
+      for (let i = 0; i < n; i++) {                                               // ∂L/∂logits = p − y
+        const k = wt ? scale * wt[i] : scale / n, o = i * V;
+        if (soft) for (let j = 0; j < V; j++) dl[o + j] = (c.probs[o + j] - soft[o + j]) * k;
+        else { for (let j = 0; j < V; j++) dl[o + j] = c.probs[o + j] * k; dl[o + targets[i]] -= k; }
+      }
       c.dn.fill(0, 0, N); c.dx.fill(0, 0, N);
       mm(dl, p.E, c.dn, n, V, d);
       mTm(dl, c.nx, g.E, n, V, d);
@@ -209,11 +214,16 @@ function NNFactory() {
     }
 
     /* 一步训练：清零 → 前向/反向 → 梯度裁剪 → AdamW */
-    step(batch, lr, opt = {}) {
-      const { wd = 0.01, clip = 1, b1 = 0.9, b2 = 0.99 } = opt;
+    step(batch, lr, opt) {
       this.g.fill(0);
       let L = 0;
       for (const [x, y] of batch) L += this.backward(x, y, 1 / batch.length);
+      this.update(lr, opt);
+      return L / batch.length;
+    }
+
+    /* 用攒好的梯度走一步：裁剪 → AdamW */
+    update(lr, { wd = 0.01, clip = 1, b1 = 0.9, b2 = 0.99 } = {}) {
       let s = 0; for (let i = 0; i < this.size; i++) s += this.g[i] * this.g[i];
       const norm = Math.sqrt(s), k = norm > clip ? clip / norm : 1;
       this.t++;
@@ -224,8 +234,36 @@ function NNFactory() {
         m2[i] = b2 * m2[i] + (1 - b2) * q * q;
         w[i] -= lr * ((m1[i] / c1) / (Math.sqrt(m2[i] / c2) + 1e-8) + wd * w[i]);
       }
-      this.gradNorm = norm;
-      return L / batch.length;
+      return this.gradNorm = norm;
+    }
+
+    /* 带 KV 缓存的写作器：每个字只算新来的那一行，结果和 forward 完全一样，但快得多。
+       返回 (开头, 随机数, 温度, 最多几个) → { out: 写出的词元, lp: 每个词元当时的 ln 概率（温度 1 下） } */
+    writer() {
+      const { V, T, d, L, H, m } = this.cfg, hd = d / H, sc = 1 / Math.sqrt(hd), z = n => new Float32Array(n), K = Array.from({ length: L }, () => z(T * d)), W = Array.from({ length: L }, () => z(T * d)), x = z(d), y = z(d), q = z(d), k = z(d), v = z(d), o = z(d), h = z(m * d), lg = z(V), pr = z(V), pt = z(V), at = z(T);
+      const norm = (a, g) => { let s = 0; for (let j = 0; j < d; j++) s += a[j] * a[j]; const r = Math.sqrt(s / d + 1e-6); for (let j = 0; j < d; j++) y[j] = a[j] / r * g[j]; };
+      const push = (id, i) => {
+        const p = this.p; for (let j = 0; j < d; j++) x[j] = p.E[id * d + j] + p.P[i * d + j];
+        for (let l = 0; l < L; l++) {
+          norm(x, p['a' + l]); for (const a of [q, k, v, o]) a.fill(0); mm(y, p['Q' + l], q, 1, d, d); mm(y, p['K' + l], k, 1, d, d); mm(y, p['V' + l], v, 1, d, d); K[l].set(k, i * d); W[l].set(v, i * d);
+          for (let e = 0; e < H; e++) {
+            const O = e * hd; let mx = -Infinity, sm = 0;
+            for (let j = 0; j <= i; j++) { let s = 0; for (let a = 0; a < hd; a++) s += q[O + a] * K[l][j * d + O + a]; at[j] = s * sc; if (at[j] > mx) mx = at[j]; }
+            for (let j = 0; j <= i; j++) sm += at[j] = Math.exp(at[j] - mx);
+            for (let j = 0; j <= i; j++) { const a = at[j] / sm; for (let b = 0; b < hd; b++) o[O + b] += a * W[l][j * d + O + b]; }
+          }
+          mm(o, p['O' + l], x, 1, d, d); norm(x, p['b' + l]); h.fill(0); mm(y, p['U' + l], h, 1, d, m * d); for (let j = 0; j < h.length; j++) if (h[j] < 0) h[j] = 0; mm(h, p['D' + l], x, 1, m * d, d);
+        }
+        norm(x, p.n);
+      };
+      return (start, rand = Math.random, temp = 1, max = T) => {
+        start.forEach(push); const out = [], lp = [];
+        for (let i = start.length; ; i++) {
+          lg.fill(0); mmT(y, this.p.E, lg, 1, d, V); softmaxInto(lg, 0, V, pr, 1); let t = 0;
+          if (temp <= 0) t = argmax(pr); else { if (temp !== 1) softmaxInto(lg, 0, V, pt, temp); const u = temp === 1 ? pr : pt; let r = rand(); t = V - 1; for (let j = 0; j < V; j++) if ((r -= u[j]) <= 0) { t = j; break; } }
+          out.push(t); lp.push(Math.log(pr[t] + 1e-30)); if (t === 0 || out.length >= max || i >= T) return { out, lp }; push(t, i);
+        }
+      };
     }
 
     /* 最后一个位置的概率分布 */

@@ -87,7 +87,7 @@
   const heat = (v, k = 'qing') => `style="fill:color-mix(in oklab,var(--${v < 0 ? 'ink' : k}) ${(Math.min(1, Math.abs(v)) * 100).toFixed(0)}%,var(--paper))"`;
 
   /* 坐标轴。返回换算函数和画好的 svg 字符串 */
-  function axes({ w, h, yl = '', l = 46, r = 14, t = yl ? 32 : 16, b = 36, x, y, xt = [], yt = [], xl = '', logx, logy, fx = trim, fy = trim, grid = true }) {
+  function axes({ w, h, yl = '', xl = '', l = 46, r = 14, t = yl ? 32 : 16, b = xl ? 42 : 36, x, y, xt = [], yt = [], logx, logy, fx = trim, fy = trim, grid = true }) {
     const U = logx ? v => Math.log(v / x[0]) / Math.log(x[1] / x[0]) : v => (v - x[0]) / (x[1] - x[0]);
     const V = logy ? v => Math.log(v / y[0]) / Math.log(y[1] / y[0]) : v => (v - y[0]) / (y[1] - y[0]);
     const X = v => l + U(v) * (w - l - r), Y = v => h - b - V(v) * (h - t - b);
@@ -229,17 +229,20 @@
   /* 分步播放器：画面是时间 t 的纯函数，可以播放，也可以拖着看 */
   function player(s, { n, on, cap, sec = 1.1, hold = 1.5, auto = true, start = 0 }) {
     const el = html(`<div class="pl full"><div class="row"><button type="button" aria-label="上一步">◀</button><button type="button" class="go">播放</button><button type="button" aria-label="下一步">▶</button></div><input type="range" min="0" step="0.01" aria-label="拖动进度" id="${s.id}-t"></div>`);
-    const [pv, pb, nx] = $$('button', el), i = $('input', el); let to = 0, wait = 0; const api = { t: start, n, el };
+    const [pv, pb, nx] = $$('button', el), i = $('input', el); let to = 0, wait = 0, mine = false; const api = { t: start, n, el };
     const show = () => { i.max = api.n; i.value = api.t; i.style.setProperty('--p', 100 * api.t / api.n + '%'); if (cap) s.say(cap(Math.min(api.n, Math.ceil(api.t - .02)))); on(api.t); };
     const L = loop(s, dt => { if (wait > 0) { wait -= dt; return; } api.t = Math.min(to, api.t + dt / sec); show(); if (api.t >= to - 1e-6) { api.t = to; if (!api.play || to >= api.n) { stop(); return false; } wait = hold; to++; } });
     const stop = () => { api.play = false; pb.textContent = api.t >= api.n ? '重播' : '播放'; };
-    api.stop = () => { s.onshow = null; stop(); L.stop(); };
+    /* 读者可能在画面完全露出之前就动手：这时照样把数据取来，只是不再自动播放 */
+    const first = () => { const f = s.onshow; s.onshow = null; if (f && f !== api.run) { mine = true; f(); } };
+    api.stop = () => { first(); stop(); L.stop(); };
+    api.auto = () => { if (mine) show(); else if (calm) api.go(api.n); else { show(); api.run(); } };
     api.go = v => { api.stop(); api.t = clamp(v, 0, api.n); show(); };
     api.to = v => { api.stop(); v = clamp(v, 0, api.n); if (calm || doc.hidden) return api.go(v); if (v > api.t) { to = v; wait = 0; L.start(); } else api.go(v); };
-    api.run = () => { if (api.t >= api.n) api.t = 0; api.play = true; pb.textContent = '暂停'; to = Math.floor(api.t + 1e-6) + 1; wait = 0; L.start(); };
+    api.run = () => { first(); if (api.t >= api.n) api.t = 0; api.play = true; pb.textContent = '暂停'; to = Math.floor(api.t + 1e-6) + 1; wait = 0; L.start(); };
     api.reset = m => { api.stop(); if (m) api.n = m; api.t = 0; show(); };
-    pb.onclick = () => api.play ? api.stop() : api.run(); nx.onclick = () => api.to(Math.floor(api.t + 1e-6) + 1); pv.onclick = () => api.go(Math.ceil(api.t - 1e-6) - 1);
-    i.oninput = () => { api.stop(); api.t = +i.value; show(); };
+    pb.onclick = () => { mine = true; if (api.play) api.stop(); else api.run(); }; nx.onclick = () => { mine = true; api.to(Math.floor(api.t + 1e-6) + 1); }; pv.onclick = () => { mine = true; api.go(Math.ceil(api.t - 1e-6) - 1); };
+    i.oninput = () => { mine = true; api.stop(); api.t = +i.value; show(); };
     place(s, el); show(); if (auto && !calm) s.onshow = api.run; return api;
   }
 
@@ -248,7 +251,7 @@
   doc.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = $('code', b.parentNode).textContent; const ok = () => { b.textContent = '已复制'; setTimeout(() => { b.textContent = '复制'; }, 1500); }; try { navigator.clipboard.writeText(t).then(ok, () => { b.textContent = '请手动选中'; }); } catch { b.textContent = '请手动选中'; } });
 
   /* ---- 章节与路由 ---- */
-  const chapters = [], VOLS = [null, ['山巅', '机器怎么“学”'], ['山腰', '造一台会接话的机器'], ['山谷', '从零开始训练'], ['江岸', '从会接话到会帮忙'], ['入海', '让一万块显卡一起转'], ['登楼', '回头看全程']];
+  const chapters = [], VOLS = [null, ['山巅', '机器怎么“学”'], ['山腰', '造一台会接话的机器'], ['山谷', '预训练：从零读起'], ['江岸', '后训练：从会接话到会帮忙'], ['入海', '让一万块显卡一起转'], ['登楼', '回头看全程']];
   const read = { get() { try { return JSON.parse(localStorage.getItem('llm-read') || '[]'); } catch { return []; } }, add(id) { try { const a = this.get(); if (!a.includes(id)) localStorage.setItem('llm-read', JSON.stringify([...a, id])); } catch { } } };
   const chapter = c => { c.no = chapters.length + 1; chapters.push(c); };
   const main = $('#main'), home = $('#home');

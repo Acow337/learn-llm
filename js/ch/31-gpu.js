@@ -54,7 +54,7 @@ LLM.chapter({
 <tr><td>陪一个人聊天</td><td>每个参数读 2 字节，乘一次，加一次</td><td class="num">1</td></tr>
 <tr><td>陪 b 个人聊天</td><td>参数还是读一遍，但给 b 个人各用一次</td><td class="num">b</td></tr>
 <tr><td>两张 n×n 的表相乘</td><td>$2n^3$ 次运算，搬三张表，共 $6n^2$ 字节</td><td class="num">n ÷ 3</td></tr></tbody></table></div>
-<p>一个人独占一块 H100 聊天，算力只用上三百分之一。所以推理服务想尽办法把很多人拼在一起，这是第 27 章的主题。</p>
+<p>一个人独占一块 H100 聊天，算力只用上三百分之一。所以推理服务想尽办法把很多人拼在一起，这是第 36 章的主题。</p>
 <h3>六年里的四代显卡</h3>
 <div class="scroll wide"><table><thead><tr><th></th><th class="num">A100，2020</th><th class="num">H100，2022</th><th class="num">GB200，2024</th><th class="num">Vera Rubin，2026</th></tr></thead><tbody>
 <tr><td>16 位算力，每秒</td><td class="num">312 万亿次</td><td class="num">989 万亿次</td><td class="num">2500 万亿次</td><td class="num">4000 万亿次</td></tr>

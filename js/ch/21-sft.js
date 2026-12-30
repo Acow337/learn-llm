@@ -14,7 +14,7 @@ LLM.chapter({
 <figure data-viz="template"></figure>
 <section class="part gut"><h2>用示范来教</h2>
 <div class="note"><p>系统提示也在这条纸带上，写在最前面。它不是什么隐藏开关，就是一段模型被训练得特别听从的前文。</p></div>
-<p>教法一点也不神秘：请人写几千到几万份优秀的问答示范，套上格式，继续训练。还是第 14 章的四步循环，还是交叉熵。这叫<dfn>监督微调</dfn>（SFT）。和预训练相比，只有三处不同：</p>
+<p>教法一点也不神秘：请人写几千到几万份优秀的问答示范，套上格式，继续训练。这么多示范从哪里来，下一章细讲。还是第 14 章的四步循环，还是交叉熵。这叫<dfn>监督微调</dfn>（SFT）。和预训练相比，只有三处不同：</p>
 <ul><li><b>数据少而精。</b>OpenAI 的 InstructGPT 用了大约 1.3 万条提问的示范。Meta 的 LIMA 实验只用 1000 条精挑细选的示范，就让一个 650 亿参数的模型学会了好好说话。</li><li><b>学习率更小，只读一两遍。</b>免得把原来学的东西冲掉。</li><li><b>只对回答部分算损失。</b>用户的话只当题目，不让模型去模仿用户：</li></ul>
 <div class="eq">$$\er{L}=-\frac{1}{\sum_t m_t}\sum_t m_t\,\ln \pr{p_\theta}(\da{x_t}\mid \da{x_{<t}}),\qquad m_t=\begin{cases}1&\text{助手说的}\\0&\text{其他}\end{cases}$$</div>
 <p class="read">每个位置照样猜下一个词元，但只有助手的台词计分。</p>

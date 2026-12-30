@@ -38,7 +38,7 @@ LLM.chapter({
 <p>既然最优解有公式，能不能倒过来用？把上式两边取对数，解出 R：</p>
 <ul class="steps"><li><span>得分可以用两个模型的概率表示出来：</span>$$R(y)=\beta\ln\frac{\pi_\theta(y)}{\pi_0(y)}+\beta\ln Z$$</li><li><span>代进 Bradley–Terry 公式。它只看分差，讨厌的 $\ln Z$ 正好抵消：</span>$$\er{L}=-\ln\sigma\Bigl(\beta\ln\frac{\pi_\theta(\text{胜})}{\pi_0(\text{胜})}-\beta\ln\frac{\pi_\theta(\text{败})}{\pi_0(\text{败})}\Bigr)$$</li></ul>
 <p class="read">不用奖励模型，也不用抽样。直接拿人们比较过的成对回答，像普通微调那样训练就行。</p>
-<p>这就是<dfn>DPO</dfn>（直接偏好优化）。它简单、稳定，很多开源模型都在用。代价是只能从现成的比较里学，不能边写边试。</p></section>
+<p>这就是<dfn>DPO</dfn>（直接偏好优化）。它简单、稳定，很多开源模型都在用。代价是只能从现成的比较里学，不能边写边试。第 25 章会让两种办法写同样多的诗，比一比。</p></section>
 <section class="part gut"><h2>评委也可以是 AI</h2>
 <p>请人比较几十万对回答太贵，而且人会累、会不一致。于是有了另一种做法：写下一份原则，例如“诚实”“不帮人做危险的事”，让一个模型对照原则来当评委，再用它的判断去训练。写原则的仍然是人，只是不必亲自看每一对。</p>
 <p>效果有多大？InstructGPT 论文里，经过这套流程的 13 亿参数小模型，在人们的盲选中胜过了大它一百多倍、没有对齐过的 GPT-3。<b>会不会用力，和用力往哪儿使，是两件事。</b></p></section>

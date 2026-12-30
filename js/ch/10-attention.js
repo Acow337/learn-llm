@@ -39,7 +39,7 @@ LLM.chapter({
 <section class="part gut"><h2>代价：长度的平方</h2>
 <p>每个字都要和前面每个字打一次分，T 个字就是 $T\times T$ 的表。长度翻倍，计算量变成 4 倍：</p>
 <div class="scroll wide"><table><thead><tr><th>上下文长度</th><th class="num">每层每个头要打的分</th><th class="num">相比 1024</th></tr></thead><tbody><tr><td>1024（GPT-2）</td><td class="num">约 105 万</td><td class="num">1 倍</td></tr><tr><td>8192</td><td class="num">约 6711 万</td><td class="num">64 倍</td></tr><tr><td>131072</td><td class="num">约 172 亿</td><td class="num">16384 倍</td></tr></tbody></table></div>
-<p>围绕这个平方，工程师想了很多办法。有的改算法的执行方式，结果不变但少搬数据，如 FlashAttention（第 23 章会把它拆开）；有的让几个查询头共用一组键和值，叫<dfn>分组查询注意力</dfn>（GQA），Llama 3 8B 有 32 个查询头，只有 8 组键值；DeepSeek 则把键和值先压缩再存，叫 MLA。后两种主要是为了推理时省内存，第 21 章会算这笔账。</p></section>
+<p>围绕这个平方，工程师想了很多办法。有的改算法的执行方式，结果不变但少搬数据，如 FlashAttention（第 32 章会把它拆开）；有的让几个查询头共用一组键和值，叫<dfn>分组查询注意力</dfn>（GQA），Llama 3 8B 有 32 个查询头，只有 8 组键值；DeepSeek 则把键和值先压缩再存，叫 MLA。后两种主要是为了推理时省内存，第 30 章会算这笔账。</p></section>
 <section class="part gut"><h2>二十行写完多头注意力</h2>
 <p>最后两行是个小实验：把最后一个字改得面目全非，前面五个字的输出一点没变，说明遮罩没有漏。</p>
 <div class="wide" data-code="att"></div></section>`,

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>从零训练大模型</title>
+<meta name="claude:search" content="中文交互动画课程，讲大语言模型如何从零训练出来。先补导数、向量、概率、反向传播等数学和机器学习基础，再讲分词、注意力、Transformer、预训练、扩展定律、并行训练、微调、强化学习和推理。最后一卷讲 AI 基础设施：显卡、算子、网络、分布式训练框架、机房和推理服务。每章都有可以拖动的画面，还能在浏览器里现场训练一个写五言诗的小 GPT。青绿山水画风，首页山脊是真实的损失曲线。LLM explainer, AI infra, GPU, distributed training, inference serving, interactive course.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='21' cy='10' r='6' fill='%23b92916'/%3E%3Cpath d='M0 30 11 8l8 13 4-5 9 14z' fill='%2314628f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top gut"><a class="brand" href="#home">从零训练大模型</a><nav class="trail" aria-label="章节进度"></nav><button type="button" class="plain" id="toc">目录</button></header>
+<dialog aria-label="目录"><header><h2>目录</h2><button type="button" class="plain" data-close>关闭</button></header><div class="toc"></div></dialog>
+
+<p id="fail" class="gut" hidden>脚本没有加载，所以画面出不来。请用 Chrome、Safari 或 Edge 打开这个 index.html，并让 css、js、data 三个文件夹和它放在一起。</p>
+<noscript><p class="gut">这门课的画面都靠 JavaScript 画出来，请先在浏览器里打开它。</p></noscript>
+<div id="home">
+  <section class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="tx gut">
+      <h1><span>从乱码到诗：</span><span>一个大模型是怎样</span><span>训练出来的</span></h1>
+      <p>这条山脊是一次真实训练的损失曲线，越低表示猜得越准。模型有 17 万个参数，约是 GPT-3 的百万分之一，只读过 211 首五言绝句。拖动旅人下山，看它每一步写出来的字。</p>
+      <div class="row"><a class="btn go" href="#knobs">从第 1 章开始</a><a class="btn" href="#loop">直接去训练一个</a><button type="button" id="replay">重走一遍</button></div>
+    </div>
+    <div class="poem" aria-live="off"></div>
+  </section>
+  <section class="part gut">
+    <h2>全程只有三件事</h2>
+    <div class="note"><p>需要的基础：会加减乘除，见过函数图像。导数、向量、概率都会从头讲。</p><p>键盘 ← → 可以翻章。</p></div>
+    <p>大语言模型的底子出奇地简单：给它一段文字，让它猜下一个字。猜错了，就把内部的参数往“少错一点”的方向拧一丝。这样重复几百万次，它就从胡言乱语变成了能写诗、能写代码、能解题的样子。</p>
+    <p>所以要讲清楚的只有三件事：<b>这个“猜字的函数”长什么样</b>，<b>“错了多少”怎么算</b>，<b>参数怎么拧</b>。这门课把三件事都拆到加减乘除为止，每一步都有可以动手的画面。</p>
+    <p>三件事都明白了，再往下看一层：一万块显卡怎样像一块那样转，一个模型又怎样同时回答上千个人。</p>
+    <p>全站的画面只用四种颜料，颜色就是含义，公式里也一样：</p>
+  </section>
+  <div class="pig"><div style="background:#14628f"><b>石青</b>数据：输入、激活值，往前流的东西</div><div style="background:#146f57"><b>石绿</b>参数：训练时被拧动的旋钮</div><div style="background:#b92916"><b>朱砂</b>误差与梯度，往回流的东西</div><div style="background:#eba90f;color:#13222b"><b>藤黄</b>概率：模型押了多少注</div></div>
+  <div id="vols"></div>
+  <footer class="gut"><p>首页曲线、各章的注意力图、嵌入图和样张，都来自同一次真实训练，源文件里的 <code>tools/train.mjs</code> 可以把它重跑一遍。凡是手工设定、只为讲清道理的例子，画面上都标了“示意”。引用的公开数字附有出处，见最后一章。</p></footer>
+</div>
+<main id="main" hidden></main>
+
+<script src="js/kit.js"></script>
+<script src="js/nn.js"></script>
+<script src="js/poems.js"></script>
+<script src="data/run.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/bpe.js"></script>
+<script src="js/ch/01-knobs.js"></script>
+<script src="js/ch/02-slope.js"></script>
+<script src="js/ch/03-vectors.js"></script>
+<script src="js/ch/04-neurons.js"></script>
+<script src="js/ch/05-backprop.js"></script>
+<script src="js/ch/06-surprise.js"></script>
+<script src="js/ch/07-counting.js"></script>
+<script src="js/ch/08-tokens.js"></script>
+<script src="js/ch/09-embedding.js"></script>
+<script src="js/ch/10-attention.js"></script>
+<script src="js/ch/11-block.js"></script>
+<script src="js/ch/12-forward.js"></script>
+<script src="js/ch/13-data.js"></script>
+<script src="js/ch/14-loop.js"></script>
+<script src="js/ch/15-optimizer.js"></script>
+<script src="js/ch/16-scaling.js"></script>
+<script src="js/ch/17-parallel.js"></script>
+<script src="js/ch/18-sft.js"></script>
+<script src="js/ch/19-preference.js"></script>
+<script src="js/ch/20-reasoning.js"></script>
+<script src="js/ch/21-using.js"></script>
+<script src="js/ch/22-gpu.js"></script>
+<script src="js/ch/23-kernel.js"></script>
+<script src="js/ch/24-network.js"></script>
+<script src="js/ch/25-framework.js"></script>
+<script src="js/ch/26-cluster.js"></script>
+<script src="js/ch/27-serving.js"></script>
+<script src="js/ch/28-stack.js"></script>
+<script src="js/ch/29-recap.js"></script>
+<script>window.LLM ? LLM.start() : document.getElementById('fail').hidden = false</script>
+</body>
+</html>
